@@ -1,0 +1,13 @@
+{
+  "name": "dxbridge-warmup-tasklist",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ATF AI Challenge team warm-up: a dependency-free to-do list web application.",
+  "license": "MIT",
+  "author": "Cavin Otieno Ouma, DxBridge AI",
+  "scripts": {
+    "test": "node --test tests/",
+    "start": "node scripts/serve.js"
+  }
+}
