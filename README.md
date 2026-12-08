@@ -2,7 +2,8 @@
 
 A small, dependency-free to-do list web application, built by the DxBridge AI team for the warm-up stage of the ATF AI Challenge.
 
-- **Live app:** the deployment URL is recorded in the DxIntel repository at docs/06-roadmap-and-team.md
+- **Live app:** https://oumacavin.github.io/dxbridge-warmup/
+- **Repository:** https://github.com/OumaCavin/dxbridge-warmup
 - **Team:** DxBridge AI - Cavin Otieno Ouma, Brian Kipyego, Sharon Mwangi, Joyrose Achieng, Ferdinand Aywa
 - **Licence:** MIT
 
@@ -31,6 +32,18 @@ Overdue tasks are flagged in the task metadata, and the layout works on a phone 
 - **Storage failures do not break the app.** If localStorage is unavailable or full, the app keeps working in memory and reports nothing false.
 - **Corrupt storage is treated as empty**, not as an error the user has to clear.
 - **Accessibility is built in.** Labelled controls, a live status region, visible focus rings, 44 pixel touch targets, and colour that is never the only signal.
+
+## Deployment
+
+The site is served by GitHub Pages from the `gh-pages` branch of this repository, so the deployed files are a copy of the same files that live on `main`. The script that publishes them is in the repository:
+
+~~~
+scripts/publish.sh
+~~~
+
+It copies `index.html`, `styles.css`, `src/` and `assets/` onto the `gh-pages` branch, commits and pushes it, and does nothing when the site is already current. GitHub Pages then rebuilds and the site is live within a minute or so.
+
+There is no build step, no bundler and no dependency to install before deploying, because there is nothing to compile: the browser loads the same files that are in the repository.
 
 ## Running it locally
 
