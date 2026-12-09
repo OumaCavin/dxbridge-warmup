@@ -1,5 +1,18 @@
 # Tasklist - ATF AI Challenge warm-up
 
+[![Live app](https://img.shields.io/badge/live%20app-46E3BD?logo=render)](https://dxbridge-warmup.onrender.com/)
+![Node.js](https://img.shields.io/badge/Node.js-22-5FA04E?logo=node.js)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker)
+![Render](https://img.shields.io/badge/Render-46E3BD?logo=render)
+![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions)
+![dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
+![tests](https://img.shields.io/badge/tests-40%20passing-22c55e)
+![licence](https://img.shields.io/badge/licence-MIT-green)
+
 A to-do list web application with user accounts, built by the DxBridge AI team for the warm-up stage of the ATF AI Challenge. Lists and items live on the server, so a signed-in user sees the same data from any browser, and one account can never reach another's data.
 
 - **Live app:** https://dxbridge-warmup.onrender.com/
