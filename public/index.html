@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tasklist - ATF AI Challenge warm-up by DxBridge AI</title>
+<meta name="description" content="A server-backed to-do list web application with accounts, lists and items, built by the DxBridge AI team." />
+<link rel="stylesheet" href="/styles.css" />
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <img class="brand-mark" src="/assets/logo.png" alt="" width="40" height="40" />
+    <div class="brand-text">
+      <h1>Tasklist</h1>
+      <p>ATF AI Challenge warm-up - DxBridge AI</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="icon-button" id="theme-toggle" aria-label="Switch between light and dark mode" title="Switch between light and dark mode">Dark</button>
+    <span class="who" id="who" hidden></span>
+    <button type="button" class="button button-quiet" id="sign-out" hidden>Sign out</button>
+  </div>
+</header>
+
+<main class="app-main">
+  <section id="auth-view" class="auth-view" hidden>
+    <div class="auth-card">
+      <h2 id="auth-title">Sign in</h2>
+      <p class="auth-sub" id="auth-sub">Sign in to reach your lists.</p>
+
+      <div class="tabs" role="tablist" aria-label="Account">
+        <button type="button" class="chip is-active" id="tab-login" role="tab" aria-selected="true">Sign in</button>
+        <button type="button" class="chip" id="tab-signup" role="tab" aria-selected="false">Create account</button>
+      </div>
+
+      <form id="auth-form" class="stack" novalidate>
+        <div class="field" id="field-identifier">
+          <label for="auth-identifier">Email or username</label>
+          <input id="auth-identifier" name="identifier" type="text" autocomplete="username" maxlength="120" required />
+        </div>
+        <div class="field" id="field-email" hidden>
+          <label for="auth-email">Email</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" maxlength="120" required />
+        </div>
+        <div class="field" id="field-username" hidden>
+          <label for="auth-username">Username <span class="hint">optional</span></label>
+          <input id="auth-username" name="username" type="text" autocomplete="nickname" maxlength="32" />
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="200" required />
+        </div>
+        <p class="form-error" id="auth-error" role="alert" hidden></p>
+        <button type="submit" class="button button-primary button-block" id="auth-submit">Sign in</button>
+      </form>
+
+      <p class="demo-note">
+        Judge account: <code id="demo-credentials">judge@dxbridge.ai / Tasklist!2026</code>
+      </p>
+    </div>
+  </section>
+
+  <section id="workspace" class="workspace" hidden>
+    <aside class="sidebar" aria-label="Your lists">
+      <div class="sidebar-head">
+        <h2>My lists</h2>
+      </div>
+      <form id="list-form" class="add-form add-form-compact" novalidate>
+        <div class="field field-grow">
+          <label for="list-name">New list</label>
+          <input id="list-name" name="name" type="text" placeholder="List name" maxlength="80" required />
+        </div>
+        <button type="submit" class="button button-primary">Add</button>
+      </form>
+      <p class="form-error" id="list-error" role="alert" hidden></p>
+      <ul id="list-nav" class="list-nav"></ul>
+    </aside>
+
+    <section class="panel" aria-label="List contents">
+      <div class="panel-head">
+        <div class="panel-title">
+          <h2 id="panel-title">No list selected</h2>
+          <p id="panel-sub" class="panel-sub">Create a list to start adding items.</p>
+        </div>
+        <div class="panel-actions" id="panel-actions" hidden>
+          <button type="button" class="icon-button" id="rename-list">Rename</button>
+          <button type="button" class="icon-button danger" id="delete-list">Delete</button>
+        </div>
+      </div>
+
+      <form id="item-form" class="add-form" novalidate hidden>
+        <div class="field field-grow">
+          <label for="item-text">New item</label>
+          <input id="item-text" name="text" type="text" placeholder="What needs doing?" maxlength="200" required />
+        </div>
+        <div class="field">
+          <label for="item-due">Due</label>
+          <input id="item-due" name="dueDate" type="date" />
+        </div>
+        <button type="submit" class="button button-primary">Add item</button>
+      </form>
+
+      <div class="toolbar" id="toolbar" hidden>
+        <div class="filters" role="group" aria-label="Filter items">
+          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">All <span class="count" data-count="all">0</span></button>
+          <button type="button" class="chip" data-filter="open" aria-pressed="false">Open <span class="count" data-count="open">0</span></button>
+          <button type="button" class="chip" data-filter="done" aria-pressed="false">Done <span class="count" data-count="done">0</span></button>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" class="button" id="clear-done">Clear done</button>
+        </div>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="empty-state" class="empty-state">Nothing here yet. Add the first item above.</p>
+      <ul id="item-list" class="task-list"></ul>
+    </section>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <p>Lists and items are stored on the server, so they follow you to any browser. Passwords are hashed with scrypt and never stored as text.</p>
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
