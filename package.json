@@ -12,7 +12,7 @@
   "scripts": {
     "start": "node server/start.js",
     "dev": "node --watch server/start.js",
-    "test": "node --test tests/",
+    "test": "node --test 'tests/*.test.js'",
     "seed": "node scripts/seed.js"
   }
 }
