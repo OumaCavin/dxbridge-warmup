@@ -1,78 +1,139 @@
 # Tasklist - ATF AI Challenge warm-up
 
-A small, dependency-free to-do list web application, built by the DxBridge AI team for the warm-up stage of the ATF AI Challenge.
+A to-do list web application with user accounts, built by the DxBridge AI team for the warm-up stage of the ATF AI Challenge. Lists and items live on the server, so a signed-in user sees the same data from any browser, and one account can never reach another's data.
 
-- **Live app:** https://oumacavin.github.io/dxbridge-warmup/
+- **Live app:** the deployment URL is recorded in the DxIntel repository at docs/06-roadmap-and-team.md
 - **Repository:** https://github.com/OumaCavin/dxbridge-warmup
 - **Team:** DxBridge AI - Cavin Otieno Ouma, Brian Kipyego, Sharon Mwangi, Joyrose Achieng, Ferdinand Aywa
 - **Licence:** MIT
 
-## What it does
+## Test account
 
-Add a task with an optional priority and due date, edit it, complete it, filter by state, clear what is done, and export or import the list as JSON. Tasks are stored in the browser, so the list survives a reload and a closed tab, and nothing leaves the device.
-
-| Feature | Behaviour |
+| Field | Value |
 | --- | --- |
-| Add | Title, optional priority (low, normal, high), optional due date |
-| Edit | Change the title of any task in place |
-| Complete | Tick a task to complete it, untick to reopen it |
-| Filter | All, Active and Completed, with live counts |
-| Clear | Remove every completed task in one action |
-| Export and import | Download the list as JSON, or load a JSON file back into the app |
-| Persistence | Stored in localStorage under dxbridge-warmup.tasks.v1 |
-| Keyboard | Press n anywhere outside a field to jump to the new-task input |
+| Email | `judge@dxbridge.ai` |
+| Password | `Tasklist!2026` |
 
-Overdue tasks are flagged in the task metadata, and the layout works on a phone screen, because the team will build and use the DxIntel worklist under exactly those constraints.
+The account is created when the server starts with an empty database, and it holds two lists, "Site preparation" and "Follow-ups", with five items between them, one of them already done and the rest open, so there is something to look at straight away. Sign in with it on the sign-in page, or create an account of your own.
 
-## Design decisions
+## What was built
 
-- **No dependencies and no build step.** The app is plain HTML, CSS and JavaScript modules, so it can be reviewed, run and deployed without a toolchain. Nothing to install, nothing to break.
-- **One module for logic, one for the interface.** src/store.js holds the task model, persistence, filters and import and export, with no reference to the DOM. src/app.js renders and wires events. That split is what lets the tests run in Node without a browser.
-- **Text is written with textContent, never innerHTML.** A task title is user input, so it can never become markup.
-- **Storage failures do not break the app.** If localStorage is unavailable or full, the app keeps working in memory and reports nothing false.
-- **Corrupt storage is treated as empty**, not as an error the user has to clear.
-- **Accessibility is built in.** Labelled controls, a live status region, visible focus rings, 44 pixel touch targets, and colour that is never the only signal.
+| Requirement | How it is met |
+| --- | --- |
+| Sign up with an email and password | The create-account tab takes an email, an optional username and a password, and signs the new account straight in |
+| Sign in and sign out | The sign-in tab takes an email or a username and a password; sign out is in the header |
+| The session persists across refreshes | The session is a server-side record referenced by an HttpOnly cookie, so it survives a reload and a closed tab until it expires or the user signs out |
+| Signed-out visitors reach no list data | Every data request without a session is refused with 401, and the application page sends a visitor who is not signed in to the login page |
+| Clear errors | Empty fields, a password under eight characters, a malformed email, a duplicate email, a taken username and a wrong password each produce their own message. A wrong password and an unknown account produce the same message, so accounts cannot be guessed |
+| Create, rename and delete lists | Lists are created in the sidebar, renamed with the rename button and deleted with the delete button, which asks for confirmation first |
+| A user sees only their own lists | Every query is filtered by the signed-in user, and a request for someone else's list or item is answered with 404 rather than the data |
+| Add, edit, complete and delete items | Items are added with an optional due date, edited in place, ticked off and unticked, and deleted |
+| Done items look different | Completed items are struck through, dimmed and moved below the open ones |
+| Each list shows the open count | The sidebar shows "n open" per list and the list header repeats the count |
+| Stored on the server | Lists and items are rows in a SQLite database on the server, not in the browser, so signing in from another device shows the same lists |
+| One user cannot reach another user's data | Ownership is checked on every read and every write, including requests that change the identifier in the URL |
+| Live on a public HTTPS URL | Deployed as a Node service behind HTTPS |
+| Responsive | The layout is one column on a phone and two columns on a desktop, with touch targets of at least 44 pixels |
+| Usable without instructions | The screen states what to do: "New list", "New item", "Add task" |
+| Reproducible | `npm install` has nothing to install, and `npm start` runs it on any machine with Node 22 |
 
-## Deployment
+Beyond the required list, the application also carries due dates with overdue items highlighted, filters for all, open and done, a clear-done button, a dark mode, and the `n` and `l` keyboard shortcuts for the item and list fields.
 
-The site is served by GitHub Pages from the `gh-pages` branch of this repository, so the deployed files are a copy of the same files that live on `main`. The script that publishes them is in the repository:
+## Stack and hosting
 
-~~~
-scripts/publish.sh
-~~~
+| Part | Choice |
+| --- | --- |
+| Language | JavaScript, ECMAScript modules, Node 22 |
+| Runtime | `node:http` and `node:sqlite`, both built into Node |
+| Dependencies | None. There is no `node_modules`, no bundler and no build step |
+| Database | SQLite, one file, through `node:sqlite` |
+| Front end | Plain HTML, CSS and JavaScript modules served by the same process |
+| Hosting | A Node service on a container platform, described below |
+| Secrets | None. The application needs no API keys, no signing secret and no external service |
 
-It copies `index.html`, `styles.css`, `src/` and `assets/` onto the `gh-pages` branch, commits and pushes it, and does nothing when the site is already current. GitHub Pages then rebuilds and the site is live within a minute or so.
-
-There is no build step, no bundler and no dependency to install before deploying, because there is nothing to compile: the browser loads the same files that are in the repository.
+There is deliberately nothing to install before running it. The whole application is the files in this repository, and the tests run on the Node built-in test runner.
 
 ## Running it locally
 
 ~~~
-npm test          # runs the test suite with the Node built-in runner
-npm start         # serves the folder at http://localhost:4173
+npm test          # runs the test suite with the Node built-in test runner
+npm start         # serves the application on http://localhost:3000
 ~~~
 
-Any static file server works. The app must be served over HTTP rather than opened as a file, because it uses JavaScript modules.
+There is no `npm install` step because there are no dependencies. The application needs Node 22.5 or later, because it uses the built-in SQLite module. Over plain HTTP on localhost, set `SECURE_COOKIES=false` so the session cookie is not marked secure:
+
+~~~
+SECURE_COOKIES=false npm start
+~~~
+
+Then open http://localhost:3000. The judge account is created on the first run.
+
+Every setting has a default, and they are listed in [.env.example](.env.example).
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PORT` | `3000` | The port the server listens on |
+| `DATABASE_FILE` | `./data/app.db` | Where the SQLite file lives. Point it at a persistent volume in production |
+| `SESSION_DAYS` | `7` | How long a session lasts |
+| `SECURE_COOKIES` | `true` | Set to `false` only for local HTTP |
+| `DEMO_SEED` | `true` | Creates the judge account when the database is empty |
+| `DEMO_EMAIL` | `judge@dxbridge.ai` | The judge account's email |
+| `DEMO_PASSWORD` | `Tasklist!2026` | The judge account's password |
+
+## Deploying it
+
+The application is a Node service that listens on `PORT` and needs one writable directory for the database file. It is ready for any platform that runs a container or a Node process.
+
+### With Docker
+
+~~~
+docker build -t dxbridge-warmup .
+docker run -p 3000:3000 -v tasklist-data:/app/data dxbridge-warmup
+~~~
+
+### On Render, Fly.io or Railway
+
+The repository carries a configuration file for each, so the platform can build and start it without further instructions:
+
+| Platform | File | What to do |
+| --- | --- | --- |
+| Render | [render.yaml](render.yaml) | New, Web Service, pick this repository. The build and start commands are already in the file |
+| Fly.io | [fly.toml](fly.toml) | `fly launch --no-deploy`, then create the volume with `fly volumes create warmup_data` and `fly deploy` |
+| Railway | [railway.toml](railway.toml) | New project from this repository, then add a volume and point `DATABASE_FILE` at it |
+
+Set `DATABASE_FILE` to a path on a persistent volume. Without one the database is written to the container's own disk, which is erased when the container is replaced.
 
 ## Tests
-
-The test suite covers the task model and the store: creating tasks and rejecting empty titles, completing and reopening, editing, deleting, filtering, clearing completed tasks, persistence across a reload, recovery from corrupt stored data, the export and import round trip, rejection of files that are not a task list, and subscriber notification.
 
 ~~~
 npm test
 ~~~
 
+The suite covers the account rules: signing up, signing in, signing out, the session surviving a refresh, duplicate accounts, empty fields, short passwords, wrong passwords, unknown accounts producing the same message, the throttle on repeated failures, and the fact that a password never reaches the database as text. It covers the data rules: creating, renaming and deleting lists, adding, editing, completing and deleting items, the open count, and that one user can neither read nor change another user's lists and items by editing a URL. It covers the seeded judge account, and that a signed-out visitor is sent to the login page and refused every data request.
+
+The interface was also driven in a headless Chromium browser against the running server: signing up, creating a list, adding and completing items, the filters, renaming a list, signing out, signing in again with the judge account, and confirming that the second account sees only its own lists. No page errors and no console errors were raised.
+
+## Known issues
+
+- **The database file is the only store.** If the platform gives the container an ephemeral disk, everything a user creates is lost when the container is replaced. Point `DATABASE_FILE` at a persistent volume to avoid it.
+- **There is no password reset.** The brief lists it as a stretch goal, and it needs an email service that this deployment does not have. A forgotten password means signing in with a different account.
+- **There is no sharing between accounts.** Lists belong to one user by design, which is what the brief asks for, and sharing is a stretch goal that was not attempted.
+- **The sign-in throttle is per address and per account.** Ten wrong passwords in fifteen minutes lock that account for the rest of the window. People sharing one address are not affected by each other's correct sign-ins, because a successful sign-in clears the counter.
+- **The judge account is seeded with a known password.** It is a demonstration account for reviewers, and it should be changed or removed before this application is used for anything real.
+- **Items cannot be reordered.** Drag and drop is a stretch goal that was not attempted.
+
 ## Project layout
 
 ~~~
-index.html          the page structure
-styles.css           the styles, light and dark
-src/store.js         task model, persistence, filters, import and export
-src/app.js           rendering and events
-tests/store.test.js  the test suite
-scripts/serve.js     a tiny static server for local preview
+server/index.js      the HTTP server, the static files and the page routes
+server/api.js        the JSON API, the session cookie and the error messages
+server/db.js         the SQLite schema and every query, scoped by user
+server/auth.js       password hashing and verification with scrypt
+server/http.js       cookie parsing, request bodies, headers and error helpers
+server/start.js      the entry point: configuration, seeding and start-up
+public/index.html    the page structure
+public/app.js        the interface, rendering and events
+public/styles.css    the styles, light and dark
+tests/api.test.js    the test suite
+scripts/seed.js      creates the judge account on demand
 ~~~
-
-## What is deliberately out of scope
-
-There is no account, no server and no network call. There is no sync between devices and no collaboration, because the warm-up is about shipping a working, reviewable web application, not about building a service. Multi-user features are deliberately left for the DxIntel build, where they would need real identity, real authorisation and a real data agreement behind them.
