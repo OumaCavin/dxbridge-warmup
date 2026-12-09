@@ -2,7 +2,7 @@
 
 A to-do list web application with user accounts, built by the DxBridge AI team for the warm-up stage of the ATF AI Challenge. Lists and items live on the server, so a signed-in user sees the same data from any browser, and one account can never reach another's data.
 
-- **Live app:** the deployment URL is recorded in the DxIntel repository at docs/06-roadmap-and-team.md
+- **Live app:** https://dxbridge-warmup.onrender.com/
 - **Repository:** https://github.com/OumaCavin/dxbridge-warmup
 - **Team:** DxBridge AI - Cavin Otieno Ouma, Brian Kipyego, Sharon Mwangi, Joyrose Achieng, Ferdinand Aywa
 - **Licence:** MIT
@@ -48,7 +48,7 @@ Beyond the required list, the application also carries due dates with overdue it
 | Dependencies | None. There is no `node_modules`, no bundler and no build step |
 | Database | SQLite, one file, through `node:sqlite` |
 | Front end | Plain HTML, CSS and JavaScript modules served by the same process |
-| Hosting | A Node service on a container platform, described below |
+| Hosting | A container service on Render, free plan, https://dxbridge-warmup.onrender.com |
 | Secrets | None. The application needs no API keys, no signing secret and no external service |
 
 There is deliberately nothing to install before running it. The whole application is the files in this repository, and the tests run on the Node built-in test runner.
@@ -97,7 +97,7 @@ The repository carries a configuration file for each, so the platform can build 
 
 | Platform | File | What to do |
 | --- | --- | --- |
-| Render | [render.yaml](render.yaml) | New, Web Service, pick this repository. The build and start commands are already in the file |
+| Render | [render.yaml](render.yaml) | New, Web Service, pick this repository. The build and start commands are already in the file. This is how the live deployment is built |
 | Fly.io | [fly.toml](fly.toml) | `fly launch --no-deploy`, then create the volume with `fly volumes create warmup_data` and `fly deploy` |
 | Railway | [railway.toml](railway.toml) | New project from this repository, then add a volume and point `DATABASE_FILE` at it |
 
@@ -115,7 +115,8 @@ The interface was also driven in a headless Chromium browser against the running
 
 ## Known issues
 
-- **The database file is the only store.** If the platform gives the container an ephemeral disk, everything a user creates is lost when the container is replaced. Point `DATABASE_FILE` at a persistent volume to avoid it.
+- **The deployment runs on Render's free plan.** The service is public and stays on the same address, but it sleeps when nobody has used it for fifteen minutes and takes half a minute to wake on the next request. The judge account is created on every start, so it is always there to sign in with.
+- **The database file is the only store.** Render's free plan gives the container an ephemeral disk, so anything a user creates is lost if the container is replaced. Point `DATABASE_FILE` at a persistent volume to avoid it.
 - **There is no password reset.** The brief lists it as a stretch goal, and it needs an email service that this deployment does not have. A forgotten password means signing in with a different account.
 - **There is no sharing between accounts.** Lists belong to one user by design, which is what the brief asks for, and sharing is a stretch goal that was not attempted.
 - **The sign-in throttle is per address and per account.** Ten wrong passwords in fifteen minutes lock that account for the rest of the window. People sharing one address are not affected by each other's correct sign-ins, because a successful sign-in clears the counter.
